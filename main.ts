@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LETTER_CHAR_CAP = 700;
@@ -31,12 +31,13 @@ function validateLetter(text: string): void {
 function writeLetter(): void {
   const body = LETTER_PARAGRAPHS.join("\n");
   validateLetter(body);
-  const outDir = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(outDir)) {
+    mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  }
   const file = join(outDir, "entry.txt");
   writeFileSync(file, body, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(outDir, 0o755);
     chmodSync(file, 0o644);
   }
 }
